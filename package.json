@@ -1,0 +1,23 @@
+{
+  "name": "tests-ika",
+  "version": "1.0.0",
+  "description": "Система тестирования с тестами от разных авторов",
+  "main": "index.html",
+  "scripts": {
+    "dev": "http-server -p 8000 -o",
+    "start": "http-server -p 8000",
+    "deploy": "gh-pages -d ."
+  },
+  "homepage": "https://USERNAME.github.io/REPO",
+  "keywords": [
+    "tests",
+    "quiz",
+    "education"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "http-server": "^14.1.1",
+    "gh-pages": "^5.0.0"
+  }
+}
