@@ -9,7 +9,8 @@ const state = {
     currentModuleIndex: null,
     currentQuestionIndex: null,
     testsSessions: {}, // Сохранение сессий тестов
-    currentScreen: 'authors' // 'authors', 'modules', 'test', 'result', 'final'
+    currentScreen: 'authors', // 'authors', 'modules', 'test', 'result', 'final'
+    currentShuffledAnswers: [] // Перемешанные ответы для текущего вопроса
 };
 
 // ========== ЗАГРУЗКА ДАННЫХ ==========
@@ -197,7 +198,8 @@ function renderTestScreen() {
     const totalQuestions = module.length;
     const progress = (state.currentQuestionIndex / totalQuestions) * 100;
     
-    const shuffledAnswers = shuffleAnswers(question.answers);
+    // Сохраняем перемешанные ответы в состояние для использования в selectAnswer
+    state.currentShuffledAnswers = shuffleAnswers(question.answers);
     
     let html = '<div class="test-screen">';
     html += '<div class="test-header">';
@@ -210,9 +212,9 @@ function renderTestScreen() {
     html += `<div class="test-question">${question.question}</div>`;
     html += '<div class="answers-list">';
     
-    shuffledAnswers.forEach((answer, index) => {
+    state.currentShuffledAnswers.forEach((answer, index) => {
         html += `
-            <button class="answer-option" onclick="selectAnswer(${index}, ${answer.correct})">
+            <button class="answer-option" onclick="selectAnswer(${index})">
                 ${answer.answer}
             </button>
         `;
@@ -297,6 +299,7 @@ function selectModule(moduleIndex) {
     state.currentModuleIndex = moduleIndex;
     state.currentQuestionIndex = 0;
     state.currentScreen = 'test';
+    state.currentShuffledAnswers = []; // Очищаем перемешанные ответы
     
     // Инициализируем сессию для этого модуля
     const sessionKey = `${state.currentAuthor}_${moduleIndex}`;
@@ -311,10 +314,13 @@ function selectModule(moduleIndex) {
     render();
 }
 
-function selectAnswer(answerIndex, isCorrect) {
+function selectAnswer(answerIndex) {
     const question = getCurrentQuestion();
-    const shuffledAnswers = shuffleAnswers(question.answers);
-    const userAnswer = shuffledAnswers[answerIndex].answer;
+    // Используем сохраненные перемешанные ответы вместо повторного перемешивания
+    const shuffledAnswers = state.currentShuffledAnswers;
+    const selectedAnswer = shuffledAnswers[answerIndex];
+    const userAnswer = selectedAnswer.answer;
+    const isCorrect = selectedAnswer.correct;
     const correctAnswer = question.answers.find(a => a.correct).answer;
     
     // Сохраняем результат в сессию
@@ -344,6 +350,7 @@ function selectAnswer(answerIndex, isCorrect) {
 function goToModules() {
     state.currentModuleIndex = null;
     state.currentQuestionIndex = null;
+    state.currentShuffledAnswers = [];
     state.currentScreen = 'modules';
     render();
 }
@@ -351,6 +358,7 @@ function goToModules() {
 function goBack() {
     if (state.currentScreen === 'modules') {
         state.currentAuthor = null;
+        state.currentShuffledAnswers = [];
         state.currentScreen = 'authors';
         render();
     } else if (state.currentScreen === 'test' || state.currentScreen === 'result') {
@@ -359,6 +367,7 @@ function goBack() {
         delete state.testsSessions[sessionKey];
         state.currentModuleIndex = null;
         state.currentQuestionIndex = null;
+        state.currentShuffledAnswers = [];
         state.currentScreen = 'modules';
         render();
     }
